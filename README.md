@@ -37,6 +37,17 @@ Hay dos cosas cargadas con valores de relleno:
 | Testimonios | `src/data/contenido.ts` → `TESTIMONIOS` |
 | Casilla que recibe el formulario | `public/api/contacto.php` → `DESTINO` y `REMITENTE` |
 
+**Las consultas guardadas.** `contacto.php` deja una copia de cada consulta en
+`consultas.log`, en la misma carpeta que se publica. Esa carpeta lleva un
+`.htaccess` que bloquea cualquier `.log`, y de eso depende que el archivo no
+quede a la vista: con nombre, mail, WhatsApp y mensaje de todos los que
+escribieron. Dos cosas que hay que comprobar en el servidor de verdad:
+
+1. Que el hosting permita `.htaccess` (`AllowOverride`). Pedir
+   `tu-dominio/api/consultas.log` tiene que devolver 403, no el archivo.
+2. Si el servidor no es Apache, la regla no corre y hay que portarla. En
+   nginx: `location ~ \.log$ { deny all; }`.
+
 La sección de testimonios muestra un aviso rojo en pantalla a propósito, para que
 nadie publique la página con citas inventadas. Completala con clientes reales o
 sacá `<Testimonios />` de `src/App.tsx`.
