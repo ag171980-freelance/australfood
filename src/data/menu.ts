@@ -52,7 +52,6 @@ export const PLATOS: Plato[] = [
     descripcion: 'Con dos huevos fritos y papas españolas.',
     precio: 8700,
     categoria: 'milanesas',
-    imagen: 'hero-milanesa',
   },
   {
     id: 'mila-berenjena',
@@ -85,7 +84,6 @@ export const PLATOS: Plato[] = [
     descripcion: 'Con orégano y aceite de oliva.',
     precio: 5600,
     categoria: 'parrilla',
-    imagen: 'plato-provoleta',
     etiqueta: 'vegetariano',
   },
 
@@ -104,7 +102,7 @@ export const PLATOS: Plato[] = [
     descripcion: 'Amasados en el día. Con estofado de la casa.',
     precio: 7800,
     categoria: 'pastas',
-    imagen: 'plato-pastas',
+    imagen: 'plato-noquis',
   },
 
   // Para picar

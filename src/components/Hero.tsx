@@ -24,7 +24,7 @@ export function Hero() {
         <source media="(max-width: 1300px)" srcSet="/img/hero-parrilla-lg.webp" />
         <img
           src="/img/hero-parrilla-xl.webp"
-          alt="Bife de chorizo recién cortado sobre una tabla de madera"
+          alt="Bife a la parrilla, con el fuego de fondo"
           width={2000}
           height={1125}
           fetchPriority="high"

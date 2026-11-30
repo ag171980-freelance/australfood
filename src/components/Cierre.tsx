@@ -43,9 +43,9 @@ export function Cierre() {
 
         <p>© {new Date().getFullYear()} Austral Menú · Buenos Aires, Argentina</p>
 
-        {/* Las fotos son de Wikimedia Commons bajo CC BY / CC BY-SA: el crédito
-            es obligatorio. Al reemplazarlas por fotos propias, se vacía
-            creditos.ts y este bloque desaparece solo. */}
+        {/* Hoy no se muestra: todas las fotos son CC0 y no piden crédito. Si
+            entra una foto con licencia CC BY o CC BY-SA, se carga en
+            creditos.ts y este bloque aparece solo. */}
         {CREDITOS_FOTOS.length > 0 && (
           <p className={css.creditos}>
             Fotos de demostración:{' '}
