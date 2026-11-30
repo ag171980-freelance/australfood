@@ -104,6 +104,141 @@
   color: var(--pinche);
 }
 
+/* --- Pestañas del panel -------------------------------------------------- */
+
+.pestanas {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.pestana {
+  padding: var(--s-2) var(--s-4);
+  border: var(--hair) solid var(--papel-borde);
+  border-radius: var(--r-pill);
+
+  font-family: var(--f-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  color: var(--grafito);
+}
+
+.pestanaActiva {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel);
+}
+
+/* --- Historial ----------------------------------------------------------- */
+
+.historial {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.dias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.dia {
+  padding: var(--s-2) var(--s-3);
+  border: var(--hair) solid var(--papel-borde);
+  border-radius: var(--r-chico);
+  font-size: 0.8125rem;
+  color: var(--grafito);
+}
+
+.diaActivo {
+  border-color: var(--tinta);
+  background: var(--papel-alto);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+/* La etiqueta del día es texto, no un número: va en el cuerpo y no en la
+   display, que acá es la escala de las cifras. */
+.cuentaDia {
+  font-family: var(--f-body) !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+
+.top {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: var(--hair) solid var(--papel-borde);
+  border-radius: var(--r-medio);
+}
+
+.topTitulo {
+  font-family: var(--f-mono);
+  font-size: 0.625rem;
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  color: var(--grafito);
+}
+
+.ranking {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.rankingFila {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) minmax(3rem, 1.2fr) auto;
+  gap: var(--s-3);
+  align-items: center;
+  font-size: 0.8125rem;
+}
+
+/* En un celular la barra se achica antes que el nombre del plato: la cifra
+   está al lado, así que la barra puede ser más corta sin perder nada, y el
+   nombre deja de cortarse a la mitad. */
+@media (max-width: 480px) {
+  .rankingFila {
+    grid-template-columns: minmax(0, 1fr) 3.5rem auto;
+    gap: var(--s-2);
+  }
+}
+
+.rankingPlato {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sin riel de fondo: una barra sola dice lo mismo y no mete una caja gris
+   por cada renglón. */
+.barra {
+  display: block;
+  height: 6px;
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-radius: var(--r-pill);
+  background: var(--pinche);
+}
+
+.rankingCantidad {
+  font-family: var(--f-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.topPie {
+  font-size: 0.75rem;
+  color: var(--grafito);
+}
+
 /* --- Las comandas ------------------------------------------------------- */
 
 .lista {

@@ -200,3 +200,65 @@ export const PEDIDOS_PREVIOS: Pedido[] = [
    es de esos pedidos y de ningún otro, así que la línea del día cierra. */
 export const CERRADOS_PREVIOS = 12
 export const VENDIDO_PREVIO = 164500
+
+/* --- Lo más pedido ------------------------------------------------------ */
+
+/* Los 27 platos que salieron en esos 12 pedidos cerrados. No es decoración:
+   multiplicado por los precios de menu.ts da exactamente VENDIDO_PREVIO, así
+   que el ranking y la plata del día hablan de lo mismo. Al ranking de hoy se
+   le suman los pedidos que entren mientras alguien mira el demo. */
+export const SALIERON_HOY: { platoId: string; cantidad: number }[] = [
+  { platoId: 'mila-napo', cantidad: 5 },
+  { platoId: 'empanadas', cantidad: 4 },
+  { platoId: 'gaseosa', cantidad: 5 },
+  { platoId: 'papas-cheddar', cantidad: 3 },
+  { platoId: 'provoleta', cantidad: 3 },
+  { platoId: 'flan', cantidad: 3 },
+  { platoId: 'bife-chorizo', cantidad: 2 },
+  { platoId: 'agua', cantidad: 2 },
+]
+
+/* --- Historial ---------------------------------------------------------- */
+
+export type DiaCerrado = {
+  id: string
+  etiqueta: string
+  fecha: string
+  vendido: number
+  pedidos: number
+  /** Los cinco primeros del día. Es un ranking, no la venta completa. */
+  top: { platoId: string; cantidad: number }[]
+}
+
+/* Dos días ya cerrados para que el historial tenga de dónde agarrarse. El
+   viernes vende más que el jueves, que es lo que pasa en un bodegón. */
+export const DIAS_CERRADOS: DiaCerrado[] = [
+  {
+    id: 'ayer',
+    etiqueta: 'Ayer',
+    fecha: 'viernes',
+    vendido: 198300,
+    pedidos: 15,
+    top: [
+      { platoId: 'mila-napo', cantidad: 7 },
+      { platoId: 'bife-chorizo', cantidad: 5 },
+      { platoId: 'empanadas', cantidad: 4 },
+      { platoId: 'sorrentinos', cantidad: 3 },
+      { platoId: 'vino', cantidad: 3 },
+    ],
+  },
+  {
+    id: 'anteayer',
+    etiqueta: 'Anteayer',
+    fecha: 'jueves',
+    vendido: 142700,
+    pedidos: 11,
+    top: [
+      { platoId: 'empanadas', cantidad: 6 },
+      { platoId: 'mila-caballo', cantidad: 4 },
+      { platoId: 'papas-cheddar', cantidad: 3 },
+      { platoId: 'rabas', cantidad: 2 },
+      { platoId: 'tiramisu', cantidad: 2 },
+    ],
+  },
+]

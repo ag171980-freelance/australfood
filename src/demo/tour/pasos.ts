@@ -93,7 +93,7 @@ export const PASOS_TOUR: PasoTour[] = [
     id: 'dia',
     titulo: 'La cuenta del día se arma sola',
     texto:
-      'Lo cobrado y los pedidos que salieron, con los pedidos ya pagados. Ni planilla ni cuaderno: al cerrar ya está hecho.',
+      'Lo cobrado y los pedidos que salieron, con los pedidos ya pagados. Ni planilla ni cuaderno: al cerrar ya está hecho. En Historial está lo de los días anteriores y qué platos se pidieron más.',
     ancla: 'dia',
     alEntrar: (api) => api.ver('local'),
   },

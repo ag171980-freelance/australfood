@@ -1,11 +1,14 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { PLATOS } from '../../data/menu'
 import { formatoPesos } from '../../lib/formato'
 import { useImpresion } from '../../lib/useImpresion'
 import {
   ACCION_ESTADO,
+  CERRADOS_PREVIOS,
+  DIAS_CERRADOS,
   ESTADOS,
   NOMBRE_ESTADO,
-  CERRADOS_PREVIOS,
+  SALIERON_HOY,
   VENDIDO_PREVIO,
   type EstadoPedido,
   type Pedido,
@@ -19,12 +22,18 @@ type Props = {
   onMover: (numero: number, estado: EstadoPedido) => void
 }
 
+type Vista = 'curso' | 'historial'
+
+const nombreDe = (platoId: string) => PLATOS.find((p) => p.id === platoId)?.nombre ?? platoId
+
 /**
- * El panel del local. Los pedidos entran acá ya cobrados y escritos, y se
- * empujan de estado desde la misma fila. Es la pantalla que mira la cocina:
- * por eso lo primero es el pedido, no un gráfico.
+ * El panel del local. Dos vistas, como el panel de verdad: lo que hay que
+ * preparar ahora y lo que ya pasó. La primera es la pantalla que mira la
+ * cocina, por eso lo primero es el pedido y no un gráfico.
  */
 export function Panel({ pedidos, mio, onMover }: Props) {
+  const [vista, setVista] = useState<Vista>('curso')
+
   const enCurso = pedidos.filter((p) => p.estado !== 'entregado')
   const entregados = pedidos.filter((p) => p.estado === 'entregado')
 
@@ -38,72 +47,202 @@ export function Panel({ pedidos, mio, onMover }: Props) {
   return (
     <div className={css.panel} data-tour="panel">
       <header className={css.cabecera}>
-        <p className={css.titulo}>Pedidos de hoy</p>
+        <p className={css.titulo}>Pedidos</p>
         <p className={css.local}>Bodegón Santa Rita · abierto</p>
       </header>
 
-      <dl className={css.cuenta} data-tour="dia">
-        <div>
-          <dt>Cobrado hoy</dt>
-          <dd className={css.cuentaPlata}>{formatoPesos(cobrado)}</dd>
-        </div>
-        <div>
-          <dt>Pedidos</dt>
-          <dd>{pedidos.length + CERRADOS_PREVIOS}</dd>
-        </div>
-        <div>
-          <dt>En curso</dt>
-          <dd>{enCurso.length}</dd>
-        </div>
-      </dl>
-
-      <div className={css.semaforo}>
-        {ESTADOS.filter((e) => e !== 'entregado').map((estado) => (
-          <span
-            key={estado}
-            className={css.semaforoItem}
-            data-estado={estado}
-            data-hay={porEstado(estado) > 0 ? 'si' : 'no'}
-          >
-            {NOMBRE_ESTADO[estado].local}
-            <b>{porEstado(estado)}</b>
-          </span>
-        ))}
+      <div className={css.pestanas} role="tablist" aria-label="Vistas del panel">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={vista === 'curso'}
+          className={[css.pestana, vista === 'curso' && css.pestanaActiva].filter(Boolean).join(' ')}
+          onClick={() => setVista('curso')}
+        >
+          En curso
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={vista === 'historial'}
+          className={[css.pestana, vista === 'historial' && css.pestanaActiva]
+            .filter(Boolean)
+            .join(' ')}
+          onClick={() => setVista('historial')}
+        >
+          Historial
+        </button>
       </div>
 
-      <div className={css.lista} data-tour="lista">
-        {enCurso.length === 0 && (
-          <p className={css.vacio}>
-            No hay pedidos en curso. Armá uno desde el celular del cliente y miralo caer acá.
-          </p>
-        )}
+      {vista === 'curso' ? (
+        <>
+          <dl className={css.cuenta} data-tour="dia">
+            <div>
+              <dt>Cobrado hoy</dt>
+              <dd className={css.cuentaPlata}>{formatoPesos(cobrado)}</dd>
+            </div>
+            <div>
+              <dt>Pedidos</dt>
+              <dd>{pedidos.length + CERRADOS_PREVIOS}</dd>
+            </div>
+            <div>
+              <dt>En curso</dt>
+              <dd>{enCurso.length}</dd>
+            </div>
+          </dl>
 
-        {enCurso.map((pedido) => (
-          <Comanda
-            key={pedido.numero}
-            pedido={pedido}
-            propio={pedido.numero === mio}
-            onMover={onMover}
-          />
-        ))}
-
-        {entregados.length > 0 && (
-          <div className={css.cerrados}>
-            <p className={css.cerradosTitulo}>Cerrados</p>
-            {entregados.map((pedido) => (
-              <p key={pedido.numero} className={css.cerradoFila}>
-                <span>
-                  #{pedido.numero} · {pedido.cliente.nombre}
-                </span>
-                <span>{formatoPesos(pedido.total)}</span>
-              </p>
+          <div className={css.semaforo}>
+            {ESTADOS.filter((e) => e !== 'entregado').map((estado) => (
+              <span
+                key={estado}
+                className={css.semaforoItem}
+                data-estado={estado}
+                data-hay={porEstado(estado) > 0 ? 'si' : 'no'}
+              >
+                {NOMBRE_ESTADO[estado].local}
+                <b>{porEstado(estado)}</b>
+              </span>
             ))}
           </div>
-        )}
-      </div>
+
+          <div className={css.lista} data-tour="lista">
+            {enCurso.length === 0 && (
+              <p className={css.vacio}>
+                No hay pedidos en curso. Armá uno desde el celular del cliente y miralo caer acá.
+              </p>
+            )}
+
+            {enCurso.map((pedido) => (
+              <Comanda
+                key={pedido.numero}
+                pedido={pedido}
+                propio={pedido.numero === mio}
+                onMover={onMover}
+              />
+            ))}
+
+            {entregados.length > 0 && (
+              <div className={css.cerrados}>
+                <p className={css.cerradosTitulo}>Cerrados</p>
+                {entregados.map((pedido) => (
+                  <p key={pedido.numero} className={css.cerradoFila}>
+                    <span>
+                      #{pedido.numero} · {pedido.cliente.nombre}
+                    </span>
+                    <span>{formatoPesos(pedido.total)}</span>
+                  </p>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
+      ) : (
+        <Historial pedidos={pedidos} cobradoHoy={cobrado} />
+      )}
     </div>
   )
 }
+
+/* --- Historial ----------------------------------------------------------- */
+
+/**
+ * Lo que ya pasó, por día: lo cobrado, cuántos pedidos salieron y qué se
+ * pidió más. El día de hoy no está escrito en ningún lado: se arma con los
+ * pedidos que ya estaban cerrados más los que entren mientras alguien mira
+ * el demo, así que el ranking se mueve si pedís tres milanesas.
+ */
+function Historial({ pedidos, cobradoHoy }: { pedidos: Pedido[]; cobradoHoy: number }) {
+  const [dia, setDia] = useState('hoy')
+
+  const topHoy = useMemo(() => {
+    const cuenta = new Map<string, number>()
+    for (const s of SALIERON_HOY) cuenta.set(s.platoId, s.cantidad)
+    for (const p of pedidos) {
+      for (const l of p.lineas) {
+        cuenta.set(l.platoId, (cuenta.get(l.platoId) ?? 0) + l.cantidad)
+      }
+    }
+    return [...cuenta]
+      .map(([platoId, cantidad]) => ({ platoId, cantidad }))
+      .sort((a, b) => b.cantidad - a.cantidad)
+      .slice(0, 5)
+  }, [pedidos])
+
+  const cerrado = DIAS_CERRADOS.find((d) => d.id === dia)
+
+  const datos = cerrado
+    ? {
+        etiqueta: `${cerrado.etiqueta}, ${cerrado.fecha}`,
+        vendido: cerrado.vendido,
+        pedidos: cerrado.pedidos,
+        top: cerrado.top,
+      }
+    : {
+        etiqueta: 'Hoy, en curso',
+        vendido: cobradoHoy,
+        pedidos: pedidos.length + CERRADOS_PREVIOS,
+        top: topHoy,
+      }
+
+  const tope = Math.max(...datos.top.map((t) => t.cantidad), 1)
+
+  return (
+    <div className={css.historial}>
+      <div className={css.dias} role="group" aria-label="Día">
+        {[{ id: 'hoy', etiqueta: 'Hoy' }, ...DIAS_CERRADOS].map((d) => (
+          <button
+            key={d.id}
+            type="button"
+            className={[css.dia, dia === d.id && css.diaActivo].filter(Boolean).join(' ')}
+            aria-pressed={dia === d.id}
+            onClick={() => setDia(d.id)}
+          >
+            {d.etiqueta}
+          </button>
+        ))}
+      </div>
+
+      <dl className={css.cuenta} data-tour="dia">
+        <div>
+          <dt>Cobrado</dt>
+          <dd className={css.cuentaPlata}>{formatoPesos(datos.vendido)}</dd>
+        </div>
+        <div>
+          <dt>Pedidos</dt>
+          <dd>{datos.pedidos}</dd>
+        </div>
+        <div>
+          <dt>Día</dt>
+          <dd className={css.cuentaDia}>{datos.etiqueta}</dd>
+        </div>
+      </dl>
+
+      <section className={css.top}>
+        <h3 className={css.topTitulo}>Lo más pedido</h3>
+
+        <ol className={css.ranking}>
+          {datos.top.map((t) => (
+            <li key={t.platoId} className={css.rankingFila}>
+              <span className={css.rankingPlato}>{nombreDe(t.platoId)}</span>
+              {/* La barra es la misma cifra dibujada, así que no lleva su
+                  propio rótulo ni queda sola: al lado va el número. */}
+              <span className={css.barra} aria-hidden="true">
+                <span style={{ width: `${(t.cantidad / tope) * 100}%` }} />
+              </span>
+              <span className={css.rankingCantidad}>{t.cantidad}</span>
+            </li>
+          ))}
+        </ol>
+
+        <p className={css.topPie}>
+          Unidades vendidas. Con el historial a mano, reponer deja de ser a ojo.
+        </p>
+      </section>
+    </div>
+  )
+}
+
+/* --- Una comanda --------------------------------------------------------- */
 
 function Comanda({
   pedido,
