@@ -69,13 +69,16 @@
 
 .titulo {
   font-family: var(--f-display);
-  /* Medido, no estimado: el renglón más largo ("nosotros simplificamos") mide
-     9,7 veces el font-size. La columna del texto es ~0,45 del viewport mientras
-     el hero va a dos columnas, así que el tope seguro es 4,4vw. El techo de
-     3.5rem lo alcanza recién a los 1270px, donde la columna llega a 586px y el
-     renglón ocupa 545. Sin el término en vw, a 1024px el titular se partía en
-     cuatro renglones aunque en 1340 entrara en tres. */
-  font-size: clamp(2.6rem, 4.4vw, 3.5rem);
+  /* Medido, no estimado: el renglón más largo ("tus clientes piden y pagan")
+     mide 10,4 veces el font-size, y tiene que entrar en un renglón.
+
+     Dos límites distintos, uno por tramo. Mientras el hero va a dos columnas
+     la columna del texto es ~0,45 del viewport, así que entraría hasta 4,3vw
+     y va 3,9 para dejar margen a cómo cargue la tipografía. Pasados los
+     ~1300px la columna deja de crecer (la página tiene ancho máximo) y se
+     queda en 586px: ahí el techo es 56px y por eso el tope es 3,3rem, que da
+     548 y deja aire. Con 3,5rem el renglón medía 581 y entraba por 5px. */
+  font-size: clamp(2.6rem, 3.9vw, 3.3rem);
   font-weight: 900;
   line-height: 0.92;
   letter-spacing: var(--tr-display);
@@ -95,10 +98,10 @@
   color: var(--pinche);
 }
 
-/* 34rem y no 30rem: la bajada creció a tres oraciones y con la medida anterior
-   caía en cinco renglones, que es más alto que el propio titular. */
+/* La bajada es una sola oración: con 30rem entra en dos renglones y no le
+   compite en alto al titular. */
 .bajada {
-  max-width: 34rem;
+  max-width: 30rem;
   margin-top: var(--s-5);
   font-size: var(--t-lg);
   color: rgba(247, 244, 238, 0.78);
@@ -303,10 +306,29 @@
     padding-block: calc(4.5rem + var(--s-7)) var(--s-9);
   }
 
+  /* En una columna el producto sube: las garantías pasan abajo del teléfono,
+     así lo primero que se ve después del titular es el menú funcionando y no
+     tres pastillas de texto.
+
+     display:contents disuelve el bloque de texto y sus hijos pasan a ser
+     celdas de esta misma grilla, que es lo que permite intercalar el teléfono
+     entre ellos sin duplicar nada en el markup. El gap se va a cero porque
+     con el bloque disuelto el aire vuelve a ponerlo el margen de cada
+     elemento, como en el flujo normal. */
   .interior {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-8);
+    gap: 0;
   }
+
+  .texto {
+    display: contents;
+  }
+
+  .titulo { order: 1; }
+  .bajada { order: 2; }
+  .acciones { order: 3; }
+  .pruebas { order: 4; }
+  .garantias { order: 5; }
 
   /* En una columna el titular tiene todo el ancho, así que la atadura de 4,4vw
      de arriba lo dejaría innecesariamente chico. Acá el límite lo pone la

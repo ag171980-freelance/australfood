@@ -5,7 +5,6 @@ import { Problema } from './components/Problema'
 import { ComoFunciona } from './components/ComoFunciona'
 import { InvitacionDemo } from './components/InvitacionDemo'
 import { Incluye } from './components/Incluye'
-import { Comparativa } from './components/Comparativa'
 import { Precios } from './components/Precios'
 // Testimonios queda fuera a propósito: el contenido es un placeholder con
 // corchetes. Se activa recién cuando haya citas reales con autorización.
@@ -35,7 +34,6 @@ export default function App() {
         <ComoFunciona />
         <InvitacionDemo />
         <Incluye />
-        <Comparativa />
         <Precios onElegirPlan={setPlan} />
         <Preguntas />
         <Contacto plan={plan} onCambiarPlan={setPlan} />

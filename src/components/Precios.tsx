@@ -30,7 +30,7 @@ export function Precios({ onElegirPlan }: Props) {
     <Seccion
       id="precios"
       titulo="Un solo producto, tres formas de pagarlo"
-      bajada="Las dos suscripciones traen el mismo plan completo y sólo cambia cada cuánto lo abonás. El pago único es para quien prefiere no tener una cuota."
+      bajada="No cobramos comisión por venta. Los cargos de Mercado Pago van aparte."
       centrado
     >
       <div className={css.planes}>
@@ -121,9 +121,14 @@ export function Precios({ onElegirPlan }: Props) {
             </p>
           </div>
 
+          {/* Las dos últimas son lo que el plan NO trae, y van dichas en la
+              tarjeta y no en la letra chica: sin mensualidad no hay nada que
+              sostenga el hosting ni el soporte pasado el primer mes. */}
           <ul className={css.detalle}>
             <li>Instalación inicial</li>
             <li>Soporte gratuito por un mes</li>
+            <li className={css.sinIncluir}>Hosting web después del primer mes</li>
+            <li className={css.sinIncluir}>Soporte técnico después del primer mes</li>
           </ul>
 
           <div className={css.pieDePlan}>

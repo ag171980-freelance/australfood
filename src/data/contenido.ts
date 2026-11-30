@@ -154,15 +154,6 @@ export const INCLUYE = [
   },
 ]
 
-/* --- Qué se cobra ------------------------------------------------------- */
-
-/* Sin números de la competencia: no sabemos qué cobra cada app y no vamos a
-   suponerlo. Acá va sólo el modelo propio, que es verificable. */
-export const COMISION = {
-  /** Comisión por venta. Es cero, y el compromiso es que se queda en cero. */
-  tasa: 0,
-} as const
-
 /* --- Testimonios --------------------------------------------------------
    PLACEHOLDER. Reemplazar por clientes reales antes de publicar.
    Los corchetes se muestran tal cual en pantalla justamente para que no se
@@ -198,7 +189,7 @@ export const PREGUNTAS = [
   },
   {
     p: '¿Cobran comisión por cada venta?',
-    r: 'No. La comisión por venta es 0%, siempre: no nos llevamos nada de cada pedido, ni ahora ni más adelante. Lo único que se paga es la suscripción fija. El dinero de cada venta va directo a tu cuenta de Mercado Pago.',
+    r: 'No. La comisión por venta es 0%, siempre: de cada pedido no nos llevamos nada, ni ahora ni más adelante. De nuestra parte lo único que se paga es la suscripción fija. Aparte corren los cargos de Mercado Pago por procesar el cobro, que son de ellos y van a su tarifa; el dinero de cada venta entra a tu cuenta.',
   },
   {
     p: '¿Necesito comprar algún equipo?',

@@ -156,6 +156,18 @@
   font-weight: 600;
 }
 
+/* Lo que el plan no trae. No alcanza con el color: el tilde y la cruz se
+   distinguen por forma, que es lo que ve alguien que no distingue el verde
+   del gris. */
+.sinIncluir {
+  color: var(--papel-borde);
+}
+
+.sinIncluir::before {
+  content: '✕';
+  color: var(--papel-borde);
+}
+
 .pieDePlan {
   margin-top: auto;
 }

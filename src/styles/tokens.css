@@ -1,17 +1,18 @@
 /* =========================================================================
    AUSTRAL MENÚ - Sistema de diseño
    -------------------------------------------------------------------------
-   La comanda dejó de ser todo el lenguaje y pasó a ser una prueba: es lo
-   que la cocina recibe al final del flujo, no la metáfora que explica el
-   producto. Lo que explica el producto es la comida y el teléfono.
+   Lo que explica el producto es la comida y el teléfono. La comanda es la
+   prueba, no la metáfora: es lo que la cocina recibe al final del flujo, y
+   por eso aparece sobre todo en el demo.
 
-   Paleta: se mantiene la familia original (papel térmico, tinta, pinche
-   rojo, sello verde). No es el crema editorial de toda landing generada
-   por IA: el papel está empujado al gris verdoso real y el acento es un
-   rojo de pinche saturado, no una terracota.
+   Paleta: papel térmico, tinta, pinche rojo y sello verde. El papel no es
+   el crema de cualquier landing: está empujado al gris verdoso que tiene
+   el papel de verdad, y el acento es un rojo de pinche saturado, no una
+   terracota. Un solo acento para toda la página, y el verde reservado a
+   los estados de confirmación.
 
-   Forma: el radio cero quedó reservado únicamente al ticket, que es papel
-   cortado con sierra. Todo el resto de la interfaz es blando.
+   Forma: el radio cero es únicamente del ticket, que es papel cortado con
+   sierra. Todo el resto de la interfaz es blando.
    ========================================================================= */
 
 :root {

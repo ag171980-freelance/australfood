@@ -35,22 +35,19 @@ export function Hero() {
 
       <div className={css.interior}>
         <div className={css.texto}>
-          {/* Tres frases, tres renglones fijos. El titular es un remate de tres
-              tiempos: si se deja que el navegador corte por ancho disponible,
-              las frases se mezclan entre renglones y queda una oración larga
-              cualquiera en vez de tres golpes. */}
+          {/* Dos frases, dos renglones fijos: lo que hace el producto y lo que
+              gana el local. Si se deja que el navegador corte por ancho
+              disponible, las dos se mezclan en un renglón y el remate se
+              pierde. */}
           <h1 className={css.titulo}>
-            <span className={css.linea}>Tus clientes piden.</span>
+            <span className={css.linea}>Tus clientes piden y pagan.</span>
             <span className={css.linea}>
-              Vos <em>vendés</em>.
+              Vos <em>cocinás</em>.
             </span>
-            <span className={css.linea}>Nosotros simplificamos.</span>
           </h1>
 
           <p className={css.bajada}>
-            Ofrecé tu propio menú digital, recibí pedidos directamente desde el celular y cobrá
-            online con Mercado Pago. Todo organizado en un solo lugar, sin intermediarios ni
-            complicaciones.
+            Tu menú digital, con cobro por Mercado Pago y los pedidos ordenados en un panel.
           </p>
 
           <div className={css.acciones}>
