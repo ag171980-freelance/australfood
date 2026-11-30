@@ -36,6 +36,7 @@ Hay dos cosas cargadas con valores de relleno:
 | Email de contacto | `src/data/contenido.ts` → `CONTACTO.email`. El dominio australmenu.com.ar todavía no está registrado |
 | Testimonios | `src/data/contenido.ts` → `TESTIMONIOS` |
 | Casilla que recibe el formulario | `public/api/contacto.php` → `DESTINO` y `REMITENTE` |
+| Bot de Telegram | `public/api/config.php` (no versionado; ver `config.ejemplo.php`) |
 
 **Las consultas guardadas.** `contacto.php` deja una copia de cada consulta en
 `consultas.log`, en la misma carpeta que se publica. Esa carpeta lleva un
@@ -86,7 +87,25 @@ Precios  ──clic en un plan──▶  #contacto
    un servidor real. Con Gmail hace falta una *clave de aplicación*, no la contraseña
    de la cuenta. En un hosting compartido suele venir configurado de fábrica.
 
-Mientras tanto el endpoint responde `502` con un mensaje claro, y la página lo
+### Aviso por Telegram
+
+Además del mail, cada consulta llega como mensaje de un bot de Telegram, con un
+link para abrir el chat de WhatsApp de la persona. Alcanza con que salga por
+Telegram **o** por mail para que el formulario la dé por recibida, así que
+Telegram solo ya alcanza aunque el SMTP no esté configurado.
+
+El token y el chat van en `public/api/config.php`, que no se versiona y que el
+`.htaccess` bloquea. Para armarlo, copiá `config.ejemplo.php` y completalo:
+
+1. En Telegram, @BotFather → `/newbot`. Te da el token.
+2. Escribile algo al bot y abrí `https://api.telegram.org/bot<TOKEN>/getUpdates`:
+   el `chat.id` es el número que va en `TELEGRAM_CHAT`.
+
+Si `config.php` no está, el endpoint sigue andando sólo por mail. Al publicar,
+subí `config.php` a mano al servidor: como está en `public/`, `npm run build` lo
+copia a `dist/api/` si existe en tu máquina.
+
+Si ningún aviso sale, el endpoint responde `502` con un mensaje claro, y la página lo
 muestra en rojo debajo del botón en vez de fingir que se envió.
 
 Cada consulta se guarda además en `public/api/consultas.log` **antes** de intentar

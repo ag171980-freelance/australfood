@@ -3,15 +3,18 @@
 # publica, así que sin esto cualquiera podría abrir /api/consultas.log y leer
 # el nombre, el mail, el WhatsApp y el mensaje de todos los que escribieron.
 #
+# config.php tiene el token del bot de Telegram. Apache lo ejecuta en vez de
+# mostrarlo, pero si PHP llegara a caerse lo serviría como texto: también va.
+#
 # Apache 2.4. Necesita que el host permita .htaccess (AllowOverride),
 # que es lo normal en XAMPP y en cualquier hosting compartido.
-<FilesMatch "\.(log|env)$">
+<FilesMatch "(\.(log|env)|^config\.php)$">
     Require all denied
 </FilesMatch>
 
 # Apache 2.2, por si el hosting todavía anda con esa versión.
 <IfModule !mod_authz_core.c>
-    <FilesMatch "\.(log|env)$">
+    <FilesMatch "(\.(log|env)|^config\.php)$">
         Order allow,deny
         Deny from all
     </FilesMatch>

@@ -1,17 +1,25 @@
 <?php
 /**
- * Recibe el formulario de contacto de la landing y lo reenvía por mail.
+ * Recibe el formulario de contacto de la landing y avisa por Telegram y por
+ * mail. Alcanza con que salga por uno de los dos para dar la consulta por
+ * recibida.
  *
  * La validación se repite acá entera: la del navegador es una cortesía para
  * la persona, no una defensa. Cualquiera puede postear a este archivo.
  *
- * Antes de usarlo en serio hay que tocar las dos constantes de abajo y dejar
- * el SMTP configurado (ver README, sección "El formulario de contacto").
+ * Telegram se configura en config.php (ver config.ejemplo.php). Si ese
+ * archivo no está, el aviso va sólo por mail. Ver README, sección
+ * "El formulario de contacto".
  */
 
 declare(strict_types=1);
 
 /* --- Configuración ------------------------------------------------------ */
+
+/* El token del bot no va en el repo: vive en config.php, al lado. */
+if (is_file(__DIR__ . '/config.php')) {
+    require __DIR__ . '/config.php';
+}
 
 /** A dónde llegan las consultas. */
 const DESTINO = 'gutierrezalexisnicolas@gmail.com';
@@ -52,6 +60,60 @@ function responder(int $codigo, array $cuerpo): never
 function unaLinea(string $v): string
 {
     return trim(preg_replace('/[\r\n]+/', ' ', $v));
+}
+
+/** Escapa texto de la persona para el modo HTML de Telegram. */
+function h(string $v): string
+{
+    return htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/**
+ * Manda el aviso al chat de Telegram. Devuelve false si no está configurado o
+ * si Telegram no lo aceptó; nunca corta la ejecución, porque detrás todavía
+ * queda el mail.
+ */
+function avisarTelegram(string $html): bool
+{
+    if (!defined('TELEGRAM_TOKEN') || !defined('TELEGRAM_CHAT')
+        || TELEGRAM_TOKEN === '' || TELEGRAM_CHAT === '') {
+        return false;
+    }
+
+    $url = 'https://api.telegram.org/bot' . TELEGRAM_TOKEN . '/sendMessage';
+    $json = json_encode([
+        'chat_id'                  => TELEGRAM_CHAT,
+        'text'                     => $html,
+        'parse_mode'               => 'HTML',
+        'disable_web_page_preview' => true,
+    ], JSON_UNESCAPED_UNICODE);
+
+    /* curl si está; si no, streams. Hay hostings con uno solo de los dos. */
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $json,
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 5,
+        ]);
+        $respuesta = curl_exec($ch);
+    } else {
+        $respuesta = @file_get_contents($url, false, stream_context_create(['http' => [
+            'method'        => 'POST',
+            'header'        => 'Content-Type: application/json',
+            'content'       => $json,
+            'timeout'       => 5,
+            'ignore_errors' => true,
+        ]]));
+    }
+
+    if (!is_string($respuesta)) {
+        return false;
+    }
+    $r = json_decode($respuesta, true);
+    return is_array($r) && ($r['ok'] ?? false) === true;
 }
 
 /* --- Entrada ------------------------------------------------------------ */
@@ -146,12 +208,25 @@ $cabeceras = implode("\r\n", [
 
 /* --- Envío -------------------------------------------------------------- */
 
-$enviado = @mail(DESTINO, $asunto, $cuerpo, $cabeceras, '-f' . REMITENTE);
+$aviso = implode("\n", [
+    '<b>Nueva consulta · ' . h(PLANES[$plan]) . '</b>',
+    '',
+    h($nombreCompleto),
+    h($email),
+    'WhatsApp: ' . h($whatsapp) . ' · <a href="https://wa.me/' . $digitos . '">abrir chat</a>',
+    '',
+    $mensaje === '' ? '<i>(sin mensaje)</i>' : h($mensaje),
+]);
 
-if (!$enviado) {
+/* Los dos van siempre, aunque el primero salga: el mail queda como respaldo
+   con el Reply-To ya armado. */
+$porTelegram = avisarTelegram($aviso);
+$porMail     = @mail(DESTINO, $asunto, $cuerpo, $cabeceras, '-f' . REMITENTE);
+
+if (!$porTelegram && !$porMail) {
     responder(502, [
         'ok'    => false,
-        'error' => 'Guardamos tu consulta pero el mail no salió. Escribinos por WhatsApp.',
+        'error' => 'Guardamos tu consulta pero no nos llegó el aviso. Escribinos por WhatsApp.',
     ]);
 }
 
