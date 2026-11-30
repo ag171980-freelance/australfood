@@ -1,6 +1,6 @@
-# AustralFood — Landing
+# Austral Menú — Landing
 
-Landing page de AustralFood: menú digital, cobro con Mercado Pago y un panel de
+Landing page de Austral Menú: menú digital, cobro con Mercado Pago y un panel de
 administración donde entran los pedidos, para casas de comida chicas.
 
 Vite 5 + React 18 + TypeScript, con CSS Modules. Sin dependencias de UI.
@@ -29,12 +29,11 @@ Vite 5; Vite 6+ pide node ≥ 20.19.
 
 ## Antes de publicar
 
-Hay tres cosas cargadas con valores de relleno:
+Hay dos cosas cargadas con valores de relleno:
 
 | Qué | Dónde |
 | --- | --- |
-| Número de WhatsApp | `src/data/contenido.ts` → `CONTACTO.whatsapp` |
-| Email de contacto | `src/data/contenido.ts` → `CONTACTO.email` |
+| Email de contacto | `src/data/contenido.ts` → `CONTACTO.email`. El dominio australmenu.com.ar todavía no está registrado |
 | Testimonios | `src/data/contenido.ts` → `TESTIMONIOS` |
 | Casilla que recibe el formulario | `public/api/contacto.php` → `DESTINO` y `REMITENTE` |
 
@@ -42,8 +41,9 @@ La sección de testimonios muestra un aviso rojo en pantalla a propósito, para 
 nadie publique la página con citas inventadas. Completala con clientes reales o
 sacá `<Testimonios />` de `src/App.tsx`.
 
-Los números de la sección de comparación (`SUPUESTOS`) son un ejemplo declarado como
-tal en la página. Ajustalos si querés otro escenario.
+Los precios salen de un solo lugar: `src/data/contenido.ts` → `MENSUAL`. El anual,
+el ahorro y el porcentaje de descuento se calculan desde ahí, y la sección de
+comparación y el formulario leen el mismo valor.
 
 ---
 

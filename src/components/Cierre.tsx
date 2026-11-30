@@ -4,7 +4,7 @@ import { CREDITOS_FOTOS } from '../data/creditos'
 import css from './Cierre.module.css'
 
 const WA = `https://wa.me/${CONTACTO.whatsapp}?text=${encodeURIComponent(
-  'Hola, quiero saber más sobre AustralFood para mi local.',
+  'Hola, quiero saber más sobre Austral Menú para mi local.',
 )}`
 
 export function Cierre() {
@@ -30,7 +30,7 @@ export function Cierre() {
 
       <div className={css.pie}>
         <p className={css.marca}>
-          <span className={css.austral}>Austral</span>Food
+          <span className={css.austral}>Austral</span> Menú
         </p>
 
         <nav className={css.enlacesPie} aria-label="Enlaces del pie">
@@ -41,7 +41,7 @@ export function Cierre() {
           <a href={`mailto:${CONTACTO.email}`}>{CONTACTO.email}</a>
         </nav>
 
-        <p>© {new Date().getFullYear()} AustralFood · Buenos Aires, Argentina</p>
+        <p>© {new Date().getFullYear()} Austral Menú · Buenos Aires, Argentina</p>
 
         {/* Las fotos son de Wikimedia Commons bajo CC BY / CC BY-SA: el crédito
             es obligatorio. Al reemplazarlas por fotos propias, se vacía

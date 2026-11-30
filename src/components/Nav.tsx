@@ -39,7 +39,7 @@ export function Nav() {
       <nav className={[css.nav, pegada && css.pegada].filter(Boolean).join(' ')}>
         <div className={css.interior}>
           <a href="#inicio" className={css.marca}>
-            <span className={css.austral}>Austral</span>Food
+            <span className={css.austral}>Austral</span> Menú
           </a>
 
           {/* El rótulo sigue existiendo para lectores de pantalla y para control
@@ -52,7 +52,11 @@ export function Nav() {
             aria-controls="menu-nav"
           >
             <span className={css.barras} aria-hidden="true" />
-            <span className="solo-lectores">{abierto ? 'Cerrar' : 'Menú'}</span>
+            {/* 'Menú' a secas se confunde con la marca ahora que la marca
+                termina en Menú: el rótulo dice de qué menú se trata. */}
+            <span className="solo-lectores">
+              {abierto ? 'Cerrar el menú' : 'Abrir el menú'}
+            </span>
           </button>
 
           <div

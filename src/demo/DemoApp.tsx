@@ -109,7 +109,7 @@ export function DemoApp() {
         </a>
 
         <p className={css.marca}>
-          <span className={css.austral}>Austral</span>Food
+          <span className={css.austral}>Austral</span> Menú
           <span className={css.sello}>Demo</span>
         </p>
 

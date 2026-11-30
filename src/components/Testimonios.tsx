@@ -13,7 +13,7 @@ export function Testimonios() {
     <Seccion
       id="testimonios"
       eyebrow="Lo que dicen los locales"
-      titulo="Quiénes ya cocinan con AustralFood"
+      titulo="Quiénes ya cocinan con Austral Menú"
       bajada="Tres locales, tres formas distintas de usarlo."
     >
       <p className={css.aviso}>

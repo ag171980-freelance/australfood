@@ -2,15 +2,17 @@
    pueda venir de la API en PHP sin tocar el markup. */
 
 export const CONTACTO = {
-  whatsapp: '5491100000000', // ← reemplazar por el número real de AustralFood
-  email: 'hola@australfood.com.ar', // ← reemplazar
+  whatsapp: '5491123892614',
+  /* El dominio todavía no está registrado: la casilla no existe hasta que
+     australmenu.com.ar esté a nombre nuestro. */
+  email: 'hola@australmenu.com.ar',
   /** Sin uso: la demo vive en la propia landing, en la sección #probalo. */
   demo: '#probalo',
 } as const
 
 /* --- Precios ------------------------------------------------------------ */
 
-const MENSUAL = 30000
+const MENSUAL = 25000
 
 export const PRECIOS = {
   mensual: MENSUAL,
@@ -18,18 +20,18 @@ export const PRECIOS = {
   anualLista: MENSUAL * 12,
   anualPromo: 250000,
   /** Alta única, sin suscripción. */
-  unico: 300000,
+  unico: 250000,
 } as const
 
 /** 250.000 / 12 = 20.833 por mes. */
 export const ANUAL_POR_MES = Math.round(PRECIOS.anualPromo / 12)
 
-/* 360.000 - 250.000 = 110.000. Son 3,67 meses de 30.000, así que no se puede
-   decir "tres meses" ni "cuatro": la tarjeta dice "más de tres meses", que es
-   lo que se sostiene sin redondear a favor nuestro. */
+/* 300.000 - 250.000 = 50.000, que son dos meses justos de 25.000. Por eso
+   acá la tarjeta sí puede decir un número redondo: no hay que redondear nada
+   a favor nuestro para decir "dos meses". */
 export const AHORRO_ANUAL = PRECIOS.anualLista - PRECIOS.anualPromo
 
-/** 110.000 sobre 360.000 = 30,6%, que se anuncia como 31%. */
+/** 50.000 sobre 300.000 = 16,7%, que se anuncia como 17%. */
 export const DESCUENTO_ANUAL = Math.round((AHORRO_ANUAL / PRECIOS.anualLista) * 100)
 
 /* Los tres planes contratables, en un solo lugar: las tarjetas de precio los
@@ -168,7 +170,7 @@ export const COMISION = {
 
 export const TESTIMONIOS = [
   {
-    cita: '[Frase del cliente sobre qué cambió en el local desde que usa AustralFood.]',
+    cita: '[Frase del cliente sobre qué cambió en el local desde que usa Austral Menú.]',
     nombre: '[Nombre y apellido]',
     rol: '[Rol]',
     local: '[Nombre del local, barrio]',
@@ -191,8 +193,8 @@ export const TESTIMONIOS = [
 
 export const PREGUNTAS = [
   {
-    p: '¿AustralFood hace el envío?',
-    r: 'No. AustralFood se ocupa del menú, del pedido, del cobro y de que todo te quede ordenado en el panel. La coordinación del envío queda de tu lado, con el repartidor o el sistema que ya venís usando. Preferimos decirlo antes que después.',
+    p: '¿Austral Menú hace el envío?',
+    r: 'No. Austral Menú se ocupa del menú, del pedido, del cobro y de que todo te quede ordenado en el panel. La coordinación del envío queda de tu lado, con el repartidor o el sistema que ya venís usando. Preferimos decirlo antes que después.',
   },
   {
     p: '¿Cobran comisión por cada venta?',

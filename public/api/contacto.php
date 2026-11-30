@@ -21,7 +21,7 @@ const DESTINO = 'gutierrezalexisnicolas@gmail.com';
  * el servidor de destino lo va a tratar como spam. No se usa el email de quien
  * completa el formulario: eso es falsificar el remitente y lo filtran igual.
  */
-const REMITENTE = 'no-responder@australfood.com.ar';
+const REMITENTE = 'no-responder@australmenu.com.ar';
 
 /** Copia local de cada consulta, por si el envío falla y hay que recuperarla. */
 const BITACORA = __DIR__ . '/consultas.log';
@@ -125,11 +125,11 @@ $cuerpo = implode("\n", [
     $mensaje === '' ? '(sin mensaje)' : $mensaje,
     '',
     '--',
-    'Enviado desde el formulario de australfood el ' . date('d/m/Y H:i'),
+    'Enviado desde el formulario de Austral Menú el ' . date('d/m/Y H:i'),
 ]);
 
 $cabeceras = implode("\r\n", [
-    'From: AustralFood <' . REMITENTE . '>',
+    'From: Austral Menu <' . REMITENTE . '>',
     /* Responder en el cliente de mail le contesta a la persona, no al sitio. */
     'Reply-To: ' . unaLinea($nombreCompleto) . ' <' . unaLinea($email) . '>',
     'Content-Type: text/plain; charset=UTF-8',

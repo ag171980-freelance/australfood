@@ -65,7 +65,7 @@ export const PASOS_TOUR: PasoTour[] = [
     id: 'pago',
     titulo: 'Paga antes de que la cocina empiece',
     texto:
-      'Con Mercado Pago, en la misma pantalla. No hay alias que pasar ni comprobante que revisar, y la plata va a tu cuenta: AustralFood no cobra comisión por venta.',
+      'Con Mercado Pago, en la misma pantalla. No hay alias que pasar ni comprobante que revisar, y la plata va a tu cuenta: Austral Menú no cobra comisión por venta.',
     ancla: 'pago',
     alEntrar: (api) => {
       api.ver('cliente')

@@ -103,7 +103,7 @@ export function Datos({ cliente, modo, total, onCambiar, onVolver, onPagar }: Pr
             Tarjeta, dinero en cuenta o transferencia. Se cobra antes de que la cocina empiece.
           </p>
           <p className={css.pagoNota}>
-            La plata va a la cuenta del local. AustralFood no cobra comisión por venta.
+            La plata va a la cuenta del local. Austral Menú no cobra comisión por venta.
           </p>
         </div>
 

@@ -82,11 +82,10 @@ export function Precios({ onElegirPlan }: Props) {
             </p>
           </div>
 
-          {/* "Más de tres meses" y no un número redondo: el ahorro son 3,67
-              meses de suscripción, así que decir tres se queda corto y decir
-              cuatro es redondear a favor nuestro. */}
+          {/* El ahorro son dos meses justos de suscripción, así que el número
+              redondo es el número real y no hace falta esquivarlo. */}
           <p className={css.ahorro}>
-            Ahorrás <strong>{formatoPesos(AHORRO_ANUAL)}</strong>: más de tres meses, gratis.
+            Ahorrás <strong>{formatoPesos(AHORRO_ANUAL)}</strong>: dos meses, gratis.
           </p>
 
           <ul className={css.detalle}>
