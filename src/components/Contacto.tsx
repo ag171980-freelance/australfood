@@ -5,19 +5,19 @@ import { PLANES, type PlanId } from '../data/contenido'
 import { enviarConsulta, ErrorDeEnvio } from '../lib/enviarConsulta'
 import css from './Contacto.module.css'
 
-type Campo = 'nombre' | 'apellido' | 'email' | 'whatsapp'
+type Campo = 'nombre' | 'email' | 'whatsapp'
 type Errores = Partial<Record<Campo, string>>
 type Estado = 'quieto' | 'enviando' | 'listo' | 'falla'
 
-const VACIO = { nombre: '', apellido: '', email: '', whatsapp: '', mensaje: '' }
+const VACIO = { nombre: '', email: '', whatsapp: '', mensaje: '' }
 
 /* Validación mínima y del lado del cliente, para avisar antes de mandar.
-   La de verdad está en contacto.php: el navegador no es un lugar confiable. */
+   La de verdad está en la función de Netlify (netlify/functions/contacto.mts):
+   el navegador no es un lugar confiable. */
 function validar(v: typeof VACIO): Errores {
   const e: Errores = {}
 
-  if (!v.nombre.trim()) e.nombre = 'Poné tu nombre.'
-  if (!v.apellido.trim()) e.apellido = 'Poné tu apellido.'
+  if (v.nombre.trim().length < 2) e.nombre = 'Poné tu nombre completo.'
 
   if (!v.email.trim()) e.email = 'Poné tu email.'
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim()))
@@ -74,7 +74,6 @@ export function Contacto({ plan, onCambiarPlan }: Props) {
     try {
       await enviarConsulta({
         nombre: valores.nombre.trim(),
-        apellido: valores.apellido.trim(),
         email: valores.email.trim(),
         whatsapp: valores.whatsapp.trim(),
         plan,
@@ -118,45 +117,24 @@ export function Contacto({ plan, onCambiarPlan }: Props) {
       centrado
     >
       <form className={css.formulario} onSubmit={enviar} noValidate>
-        <div className={css.fila}>
-          <Campito
+        <Campito
+          id={campo('nombre')}
+          errorId={errorId('nombre')}
+          etiqueta="Nombre completo"
+          error={errores.nombre}
+        >
+          <input
             id={campo('nombre')}
-            errorId={errorId('nombre')}
-            etiqueta="Nombre"
-            error={errores.nombre}
-          >
-            <input
-              id={campo('nombre')}
-              name="nombre"
-              type="text"
-              autoComplete="given-name"
-              className={css.control}
-              value={valores.nombre}
-              onChange={escribir('nombre')}
-              aria-invalid={!!errores.nombre}
-              aria-describedby={errores.nombre ? errorId('nombre') : undefined}
-            />
-          </Campito>
-
-          <Campito
-            id={campo('apellido')}
-            errorId={errorId('apellido')}
-            etiqueta="Apellido"
-            error={errores.apellido}
-          >
-            <input
-              id={campo('apellido')}
-              name="apellido"
-              type="text"
-              autoComplete="family-name"
-              className={css.control}
-              value={valores.apellido}
-              onChange={escribir('apellido')}
-              aria-invalid={!!errores.apellido}
-              aria-describedby={errores.apellido ? errorId('apellido') : undefined}
-            />
-          </Campito>
-        </div>
+            name="nombre"
+            type="text"
+            autoComplete="name"
+            className={css.control}
+            value={valores.nombre}
+            onChange={escribir('nombre')}
+            aria-invalid={!!errores.nombre}
+            aria-describedby={errores.nombre ? errorId('nombre') : undefined}
+          />
+        </Campito>
 
         <div className={css.fila}>
           <Campito

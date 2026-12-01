@@ -15,7 +15,7 @@
   margin-inline: auto;
 }
 
-/* Nombre con apellido y email con teléfono: pares que se leen juntos.
+/* Email con teléfono: un par que se lee junto.
    align-items: start es necesario, no cosmético: sin eso las dos columnas se
    igualan en alto y el campo sin texto de ayuda estira su input para rellenar
    el hueco que deja el de al lado. */

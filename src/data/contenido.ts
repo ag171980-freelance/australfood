@@ -36,7 +36,7 @@ export const DESCUENTO_ANUAL = Math.round((AHORRO_ANUAL / PRECIOS.anualLista) * 
 
 /* Los tres planes contratables, en un solo lugar: las tarjetas de precio los
    ofrecen y el formulario los lista en su select. Los ids viajan al backend,
-   así que cambiarlos obliga a tocar también la validación de contacto.php. */
+   así que cambiarlos obliga a tocar también netlify/functions/contacto.mts. */
 export const PLANES = [
   { id: 'mensual', etiqueta: 'Plan mensual' },
   { id: 'anual', etiqueta: 'Plan anual' },

@@ -1,19 +1,17 @@
 import type { PlanId } from '../data/contenido'
 
 export type Consulta = {
+  /** Nombre completo, en un solo campo. */
   nombre: string
-  apellido: string
   email: string
   whatsapp: string
   plan: PlanId
   mensaje: string
 }
 
-/* Ruta relativa a propósito: el build usa base './', así que esto resuelve
-   igual servido desde la raíz del dominio o desde htdocs/australfood-landing/dist/.
-   En desarrollo el proxy de vite.config.ts lo manda a Apache, que es quien
-   ejecuta PHP; el server de Vite por sí solo devolvería el archivo sin correr. */
-const ENDPOINT = 'api/contacto.php'
+/* La función de Netlify (netlify/functions/contacto.mts). En desarrollo la
+   ejecuta Vite con el mismo código; ver vite.config.ts. */
+const ENDPOINT = 'api/contacto'
 
 /** Error con un texto ya listo para mostrarle a la persona. */
 export class ErrorDeEnvio extends Error {}
@@ -32,7 +30,7 @@ export async function enviarConsulta(datos: Consulta): Promise<void> {
   }
 
   /* El endpoint contesta JSON siempre. Si no se puede parsear es que algo
-     devolvió HTML (un 500 de Apache, o el proxy apuntando a otro lado): se
+     devolvió HTML (una página de error del hosting, por ejemplo): se
      informa como falla del servidor y no como un éxito silencioso. */
   let cuerpo: { ok?: boolean; error?: string } = {}
   try {

@@ -1,37 +1,52 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
-/* Sin @types/node en el proyecto: alcanza con declarar lo que se usa. */
-declare const process: { env: Record<string, string | undefined> }
+/**
+ * En producción, /api/contacto es una función de Netlify
+ * (netlify/functions/contacto.mts). En desarrollo, Vite la ejecuta acá con el
+ * mismo código, así el formulario se prueba con `npm run dev` sin PHP, sin
+ * Apache y sin el CLI de Netlify. Las variables (TELEGRAM_TOKEN,
+ * TELEGRAM_CHAT) salen del .env de la raíz.
+ */
+function funcionesLocales(env: Record<string, string>): Plugin {
+  return {
+    name: 'funciones-netlify-locales',
+    configureServer(server) {
+      for (const clave of ['TELEGRAM_TOKEN', 'TELEGRAM_CHAT']) {
+        if (env[clave]) process.env[clave] = env[clave]
+      }
+      server.middlewares.use('/api/contacto', async (req, res) => {
+        try {
+          const { default: contacto } = await server.ssrLoadModule('/netlify/functions/contacto.mts')
+          const partes: Buffer[] = []
+          for await (const parte of req) partes.push(parte as Buffer)
+          const pedido = new Request('http://localhost/api/contacto', {
+            method: req.method,
+            headers: { 'Content-Type': String(req.headers['content-type'] ?? '') },
+            body: req.method === 'GET' || req.method === 'HEAD' ? undefined : Buffer.concat(partes),
+          })
+          const respuesta: Response = await contacto(pedido)
+          res.statusCode = respuesta.status
+          respuesta.headers.forEach((valor, nombre) => res.setHeader(nombre, valor))
+          res.end(await respuesta.text())
+        } catch (e) {
+          server.config.logger.error(`contacto: ${String(e)}`)
+          res.statusCode = 500
+          res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.end(JSON.stringify({ ok: false, error: 'Falló la función de contacto. Mirá la terminal de Vite.' }))
+        }
+      })
+    },
+  }
+}
 
-// base: './' para que el build funcione servido desde cualquier subcarpeta de htdocs
-// (por ejemplo http://localhost/australfood-landing/dist/) sin tocar rutas a mano.
-export default defineConfig({
-  plugins: [react()],
+// base: './' para que el build funcione servido desde cualquier carpeta.
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), funcionesLocales(loadEnv(mode, process.cwd(), 'TELEGRAM_'))],
   base: './',
   server: {
     port: 5173,
     open: true,
-    proxy: {
-      /* Vite no ejecuta PHP: serviría public/api/contacto.php como texto plano.
-         El proxy se adelanta al servidor de estáticos y manda /api a Apache,
-         que es quien lo corre. En el build no hace falta nada: public/ se copia
-         tal cual, así que dist/index.html y dist/api/ quedan hermanos y el
-         fetch relativo de enviarConsulta.ts da en el blanco.
-
-         Va 127.0.0.1 y no 'localhost' a propósito: node resuelve localhost a
-         ::1 primero y Apache de XAMPP escucha en IPv4, así que con el nombre
-         el proxy muere en ECONNREFUSED ::1:80.
-
-         Si movés el proyecto dentro de htdocs, actualizá esta ruta. Sin
-         XAMPP (por ejemplo en Mac) sirve el PHP de la línea de comandos:
-           php -S 127.0.0.1:8000 -t public
-           API_TARGET=http://127.0.0.1:8000 npm run dev */
-      '/api': {
-        target: process.env.API_TARGET ?? 'http://127.0.0.1/australfood-landing/public',
-        changeOrigin: true,
-      },
-    },
   },
   build: {
     outDir: 'dist',
@@ -48,4 +63,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

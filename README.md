@@ -5,6 +5,10 @@ administración donde entran los pedidos, para casas de comida chicas.
 
 Vite 5 + React 18 + TypeScript, con CSS Modules. Sin dependencias de UI.
 
+Está publicada en Netlify: **australmenu.netlify.app**. Netlify construye el sitio
+con `netlify.toml` y el formulario de contacto corre como una función de Netlify
+(ver "El formulario de contacto").
+
 ---
 
 ## Arrancar
@@ -35,19 +39,7 @@ Hay dos cosas cargadas con valores de relleno:
 | --- | --- |
 | Email de contacto | `src/data/contenido.ts` → `CONTACTO.email`. El dominio australmenu.com.ar todavía no está registrado |
 | Testimonios | `src/data/contenido.ts` → `TESTIMONIOS` |
-| Casilla que recibe el formulario | `public/api/contacto.php` → `DESTINO` y `REMITENTE` |
-| Bot de Telegram | `public/api/config.php` (no versionado; ver `config.ejemplo.php`) |
-
-**Las consultas guardadas.** `contacto.php` deja una copia de cada consulta en
-`consultas.log`, en la misma carpeta que se publica. Esa carpeta lleva un
-`.htaccess` que bloquea cualquier `.log`, y de eso depende que el archivo no
-quede a la vista: con nombre, mail, WhatsApp y mensaje de todos los que
-escribieron. Dos cosas que hay que comprobar en el servidor de verdad:
-
-1. Que el hosting permita `.htaccess` (`AllowOverride`). Pedir
-   `tu-dominio/api/consultas.log` tiene que devolver 403, no el archivo.
-2. Si el servidor no es Apache, la regla no corre y hay que portarla. En
-   nginx: `location ~ \.log$ { deny all; }`.
+| Bot de Telegram del formulario | Variables `TELEGRAM_TOKEN` y `TELEGRAM_CHAT` en Netlify, y en `.env` para desarrollo |
 
 La sección de testimonios muestra un aviso rojo en pantalla a propósito, para que
 nadie publique la página con citas inventadas. Completala con clientes reales o
@@ -62,70 +54,53 @@ comparación y el formulario leen el mismo valor.
 ## El formulario de contacto
 
 Los tres botones de la sección de precios no abren WhatsApp: bajan a `#contacto`
-y dejan el plan ya elegido en el `select`. El formulario postea a un endpoint PHP
-que manda el mail y después vos contestás por WhatsApp.
+y dejan el plan ya elegido en el `select`. El formulario pide nombre completo,
+email, WhatsApp, plan y un mensaje opcional, y postea a una **función de Netlify**
+que te avisa por Telegram. Después vos contestás por WhatsApp.
 
 ```
 Precios  ──clic en un plan──▶  #contacto
-                                  │  fetch POST (JSON)
+                                  │  fetch POST /api/contacto (JSON)
                                   ▼
-                       public/api/contacto.php
-                                  │  mail()
+                 netlify/functions/contacto.mts
+                                  │  Bot API de Telegram
                                   ▼
-                            tu casilla
+                        tu chat de Telegram
 ```
 
-**Antes de que funcione hay que hacer dos cosas.**
+La función valida todo de nuevo (la validación del navegador es una cortesía, no
+una defensa) y arma un mensaje con el plan, los datos y un link para abrir el
+chat de WhatsApp de la persona. Si Telegram no acepta el aviso, responde `502` y
+la página lo muestra en rojo debajo del botón en vez de fingir que se envió. La
+consulta queda igual en el log de la función, en Netlify → Logs → Functions, para
+no perder el contacto.
 
-1. En `public/api/contacto.php`, poner la casilla real en `DESTINO`. El `REMITENTE`
-   tiene que ser una dirección del dominio desde el que se envía: si va el mail de
-   quien completa el formulario, los servidores lo tratan como remitente falsificado
-   y termina en spam.
+### Configurar el bot en Netlify
 
-2. Dejar el SMTP andando. En XAMPP sobre Windows `mail()` no envía nada hasta que
-   se configura `php.ini` (`[mail function]` → `sendmail_path`) y `sendmail.ini` con
-   un servidor real. Con Gmail hace falta una *clave de aplicación*, no la contraseña
-   de la cuenta. En un hosting compartido suele venir configurado de fábrica.
+El token y el chat **no van en el repo**. Se cargan en Netlify, en
+**Site configuration → Environment variables**:
 
-### Aviso por Telegram
+| Variable | Qué es |
+| --- | --- |
+| `TELEGRAM_TOKEN` | El token del bot. En Telegram, @BotFather → `/newbot` |
+| `TELEGRAM_CHAT` | Tu chat con el bot. Escribile algo y abrí `https://api.telegram.org/bot<TOKEN>/getUpdates`: es el `chat.id` |
 
-Además del mail, cada consulta llega como mensaje de un bot de Telegram, con un
-link para abrir el chat de WhatsApp de la persona. Alcanza con que salga por
-Telegram **o** por mail para que el formulario la dé por recibida, así que
-Telegram solo ya alcanza aunque el SMTP no esté configurado.
-
-El token y el chat van en `public/api/config.php`, que no se versiona y que el
-`.htaccess` bloquea. Para armarlo, copiá `config.ejemplo.php` y completalo:
-
-1. En Telegram, @BotFather → `/newbot`. Te da el token.
-2. Escribile algo al bot y abrí `https://api.telegram.org/bot<TOKEN>/getUpdates`:
-   el `chat.id` es el número que va en `TELEGRAM_CHAT`.
-
-Si `config.php` no está, el endpoint sigue andando sólo por mail. Al publicar,
-subí `config.php` a mano al servidor: como está en `public/`, `npm run build` lo
-copia a `dist/api/` si existe en tu máquina.
-
-Si ningún aviso sale, el endpoint responde `502` con un mensaje claro, y la página lo
-muestra en rojo debajo del botón en vez de fingir que se envió.
-
-Cada consulta se guarda además en `public/api/consultas.log` **antes** de intentar
-el envío, así un SMTP mal configurado no hace perder el contacto. Ese archivo no se
-versiona ni se copia al build.
+Después de cargarlas hay que volver a publicar (Deploys → Trigger deploy) para
+que la función las tome.
 
 ### En desarrollo
 
-Vite no ejecuta PHP. `vite.config.ts` manda `/api` por proxy a Apache, así que para
-probar el formulario con `npm run dev` **tiene que estar levantado el Apache de
-XAMPP**. El proxy apunta a `http://127.0.0.1/australfood-landing/public`: esa ruta
-tiene que coincidir con el nombre real de la carpeta dentro de `htdocs`, así que si
-la renombrás o la movés, actualizá el `target` en `vite.config.ts`.
+`npm run dev` ejecuta la misma función: `vite.config.ts` atiende `/api/contacto`
+con `netlify/functions/contacto.mts`, sin PHP y sin el CLI de Netlify. Las
+variables salen de un `.env` en la raíz, que no se versiona:
 
-Va `127.0.0.1` y no `localhost` a propósito. Node resuelve `localhost` a `::1`
-primero y Apache escucha en IPv4, así que con el nombre el proxy muere en
-`ECONNREFUSED ::1:80`.
+```
+TELEGRAM_TOKEN=…
+TELEGRAM_CHAT=…
+```
 
-En el build no hay nada que configurar: `public/` se copia tal cual, así que
-`dist/index.html` y `dist/api/` quedan hermanos y el `fetch` relativo da en el blanco.
+Sin `.env`, el formulario responde el error de envío, y en la terminal de Vite
+se ve que faltan las variables.
 
 ---
 
@@ -134,6 +109,9 @@ En el build no hay nada que configurar: `public/` se copia tal cual, así que
 ```
 index.html         · la landing
 demo/index.html    · el demo, que es la otra página del sitio
+netlify.toml       · build y funciones de Netlify
+netlify/functions/
+  contacto.mts     · el formulario de contacto (aviso por Telegram)
 
 src/
   data/
@@ -143,7 +121,7 @@ src/
     formato.ts     · formato de pesos argentinos
     useReveal.ts   · revelado al entrar en viewport
     useImpresion.ts· revelado línea por línea de la comanda
-    enviarConsulta.ts· POST del formulario a api/contacto.php
+    enviarConsulta.ts· POST del formulario a api/contacto
   components/
     ui/            · Boton, Seccion, Ticket (el papel de comanda)
     Nav · Hero · Problema · ComoFunciona · InvitacionDemo
@@ -215,7 +193,7 @@ toda la página.
 
 ---
 
-## Lo que sigue: la API en PHP
+## Lo que sigue: la API
 
 `src/data/` está aislado a propósito. Cuando exista el backend:
 

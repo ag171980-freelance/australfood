@@ -1,0 +1,10 @@
+# Netlify: build de la landing y la función del formulario de contacto.
+# Las variables TELEGRAM_TOKEN y TELEGRAM_CHAT van en el panel de Netlify
+# (Site configuration → Environment variables), no acá.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
